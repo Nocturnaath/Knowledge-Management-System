@@ -476,7 +476,7 @@ export default function UnggahDokumen() {
             <span>
               Akses publik lintas divisi
               <small className="upload-field-help">
-                Dokumen dapat dibaca pengguna lintas divisi setelah disetujui.
+                Dokumen dapat dibaca pengguna lintas divisi.
               </small>
             </span>
           </label>

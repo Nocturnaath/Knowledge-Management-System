@@ -211,22 +211,24 @@
   white-space: nowrap;
 }
 
+/* PENGATURAN SEL TABEL */
 .division-table th,
 .division-table td {
+  height: 72px;
   box-sizing: border-box;
-  padding: 14px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid #e5eaf1;
   text-align: center;
   vertical-align: middle;
 }
 
+/* HEADER TABEL */
 .division-table thead th {
   position: sticky;
   top: 0;
   z-index: 5;
   height: 52px;
-  padding-top: 15px;
-  padding-bottom: 15px;
+  padding: 15px 12px;
   border-bottom: 1px solid #e1e9f4;
   background: #f8faff;
   color: #31568f;
@@ -239,6 +241,7 @@
   text-align: left;
 }
 
+/* LEBAR KOLOM */
 .division-table th:nth-child(1) { width: 23%; }
 .division-table th:nth-child(2) { width: 16%; }
 .division-table th:nth-child(3) { width: 19%; }
@@ -251,19 +254,23 @@
   padding-left: 16px;
 }
 
+/* ISI TABEL */
 .division-table tbody td {
+  height: 72px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   background: #fff;
   color: #344054;
   font-size: 13px;
 }
 
-.division-table tbody tr:hover td {
-  background: #f8fbff;
-}
-
 .division-table tbody tr {
   height: 72px;
   transition: background-color 160ms ease;
+}
+
+.division-table tbody tr:hover td {
+  background: #f8fbff;
 }
 
 .division-table tbody tr:last-child td {
@@ -348,15 +355,26 @@
   color: #8290a3;
 }
 
+/* =========================================
+   KATEGORI DAN TAG
+========================================= */
+
 .division-category-cell {
   color: #344054;
+  line-height: 1.35;
+  overflow: hidden;
 }
 
 .division-tags {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 5px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 3px;
+  overflow: hidden;
 }
 
 .division-tags.single {
@@ -364,19 +382,27 @@
 }
 
 .division-tags.multiple {
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .division-tag {
-  display: inline-flex;
-  padding: 3px 8px;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 2px 5px;
   border: 1px solid #9fc2ff;
   border-radius: 999px;
   background: #e7f0ff;
   color: #245bb5;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 400;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color 160ms ease,
@@ -751,4 +777,129 @@
     flex-direction: column;
     gap: 5px;
   }
+}
+
+/* =========================================
+   HILANGKAN SCROLLBAR LUAR HALAMAN
+   SCROLLBAR DALAM TABEL TETAP ADA
+========================================= */
+
+.division-page {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Cegah halaman utama mengalami scroll vertikal */
+.app-layout .app-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Card tabel tetap mengikuti tinggi area halaman */
+.division-table-card {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Scrollbar internal tabel tetap aktif */
+.division-table-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.division-table-scroll::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+/* =========================================
+   TINGGI BARIS DOKUMEN 
+========================================= */
+
+/* Paksa tinggi setiap baris */
+.app-layout .app-main .division-page .division-table tbody tr {
+    height: 58px !important;
+    min-height: 58px !important;
+    max-height: 58px !important;
+}
+
+/* Paksa tinggi setiap sel isi tabel */
+.app-layout .app-main .division-page .division-table tbody td {
+    height: 58px !important;
+    min-height: 58px !important;
+    max-height: 58px !important;
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+    box-sizing: border-box !important;
+    vertical-align: middle !important;
+}
+
+/* Ikon tetap 42px dan tidak membesar */
+.app-layout .app-main .division-page .division-file-icon {
+    width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    flex: 0 0 42px !important;
+}
+
+/* Kontainer judul tetap sejajar */
+.app-layout .app-main .division-page .division-document-info {
+    display: flex !important;
+    align-items: center !important;
+    height: 42px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Judul tidak boleh menambah tinggi baris */
+.app-layout .app-main .division-page .division-document-title {
+    overflow: hidden !important;
+    line-height: 1.4 !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Kategori dan tag tetap dalam satu area */
+.app-layout .app-main .division-page .division-category-cell {
+    overflow: hidden !important;
+    line-height: 1.2 !important;
+}
+
+/* Tag lebih kecil dan tetap dalam satu baris */
+.app-layout .app-main .division-page .division-tags {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    margin-top: 3px !important;
+    overflow: hidden !important;
+}
+
+/* Ukuran tag diperkecil agar lebih proporsional */
+.app-layout .app-main .division-page .division-tag {
+    display: block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    padding: 2px 5px !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+/* Header tidak ikut berubah */
+.app-layout .app-main .division-page .division-table thead th {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
 }

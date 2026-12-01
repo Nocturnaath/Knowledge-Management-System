@@ -1,8 +1,6 @@
- 
+
 /* ==================================================
    HALAMAN DOKUMEN SAYA - C-BIJAK
-   Semua aturan diawali .dokumen-saya agar tidak
-   berbenturan dengan halaman lainnya.
 ================================================== */
 
 .dokumen-saya {
@@ -25,10 +23,7 @@
     font-family: inherit;
 }
 
-/* ==================================================
-   SCREEN READER
-================================================== */
-
+/* SCREEN READER */
 .dokumen-saya .sr-only {
     position: absolute;
     width: 1px;
@@ -41,10 +36,7 @@
     border: 0;
 }
 
-/* ==================================================
-   HEADER HALAMAN
-================================================== */
-
+/* HEADER HALAMAN */
 .dokumen-saya .page-header {
     display: flex;
     justify-content: space-between;
@@ -77,10 +69,7 @@
     white-space: nowrap;
 }
 
-/* ==================================================
-   PANEL UTAMA
-================================================== */
-
+/* PANEL UTAMA */
 .dokumen-saya .documents-panel {
     display: flex;
     flex: 1 1 0;
@@ -92,10 +81,7 @@
     background: transparent;
 }
 
-/* ==================================================
-   TOOLBAR
-================================================== */
-
+/* TOOLBAR */
 .dokumen-saya .document-toolbar {
     position: relative;
     display: flex;
@@ -108,35 +94,25 @@
     letter-spacing: normal;
 }
 
-/* ==================================================
-   SEARCH BAR
-   Disamakan dengan search bar Informasi Umum.
-================================================== */
-
+/* SEARCH BAR */
 .dokumen-saya .document-search {
     display: flex;
     flex: 1;
     align-items: center;
     gap: 11px;
-
     width: 100%;
     min-width: 0;
     height: 54px;
     min-height: 54px;
     box-sizing: border-box;
-
     padding: 0 23px;
-
     border: 1px solid #cbd8eb;
     border-radius: 10px;
-
     background: #fafdff;
     color: #718096;
-
     box-shadow:
         0 3px 10px rgba(31, 65, 115, 0.08),
         0 1px 3px rgba(31, 65, 115, 0.04);
-
     transition:
         border-color 180ms ease,
         background-color 180ms ease,
@@ -146,7 +122,6 @@
 .dokumen-saya .document-search:hover {
     border-color: #b5c9e8;
     background: #f7fbff;
-
     box-shadow:
         0 5px 14px rgba(31, 65, 115, 0.09),
         0 2px 4px rgba(31, 65, 115, 0.04);
@@ -155,7 +130,6 @@
 .dokumen-saya .document-search:focus-within {
     border-color: #80a9e5;
     background: #fff;
-
     box-shadow:
         0 0 0 3px rgba(59, 130, 246, 0.09),
         0 4px 12px rgba(31, 65, 115, 0.08);
@@ -171,15 +145,12 @@
     min-width: 0;
     height: 100%;
     padding: 0;
-
     border: 0;
     outline: none;
     background: transparent;
-
     color: #25364d;
     font-family: inherit;
     font-size: 14px;
-
     box-shadow: none;
     appearance: none;
     -webkit-appearance: none;
@@ -189,15 +160,11 @@
     color: #8997aa;
 }
 
-/* Menghilangkan tombol clear bawaan browser jika diperlukan. */
 .dokumen-saya .document-search input::-webkit-search-cancel-button {
     cursor: pointer;
 }
 
-/* ==================================================
-   FILTER KATEGORI
-================================================== */
-
+/* FILTER KATEGORI */
 .dokumen-saya .document-toolbar .category-filter {
     flex: 0 0 auto;
 }
@@ -210,33 +177,24 @@
     font-size: 13px;
 }
 
-/* ==================================================
-   TOMBOL UNGGAH
-================================================== */
-
+/* TOMBOL UNGGAH */
 .dokumen-saya .upload-button {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-
     min-width: 96px;
     height: 54px;
     padding: 0 18px;
     box-sizing: border-box;
-
     border: 1px solid #1764cf;
     border-radius: 10px;
-
     background: #1764cf;
     color: #fff;
-
     font-family: Inter, Arial, sans-serif;
     font-size: 13px;
     font-weight: 650;
-
     cursor: pointer;
-
     transition:
         background 180ms ease,
         border-color 180ms ease,
@@ -259,20 +217,15 @@
     outline-offset: 2px;
 }
 
-/* ==================================================
-   TAB STATUS DOKUMEN
-================================================== */
-
+/* TAB STATUS DOKUMEN */
 .dokumen-saya .document-tabs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
-
     margin: clamp(17px, 3vh, 26px) 0 14px 4px;
     padding: 0;
-
     overflow-x: auto;
     scrollbar-width: thin;
 }
@@ -283,23 +236,17 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-
     min-height: 42px;
     padding: 9px 17px;
-
     border: 1px solid transparent;
     border-radius: 10px;
-
     background: transparent;
     color: #64748b;
-
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-
     cursor: pointer;
-
     transition:
         color 180ms ease,
         background 180ms ease,
@@ -323,15 +270,12 @@
     font-weight: 700;
 }
 
-/* Indikator aktif yang bergerak menggunakan Motion. */
 .dokumen-saya .document-tab-highlight {
     position: absolute;
     z-index: 0;
     inset: 0;
-
     border: 1px solid #5991e0;
     border-radius: 10px;
-
     background: #eaf3ff;
     pointer-events: none;
 }
@@ -347,18 +291,13 @@
     outline-offset: 2px;
 }
 
-/* ==================================================
-   FILTER TAG AKTIF
-================================================== */
-
+/* FILTER TAG AKTIF */
 .dokumen-saya .document-tag-filter {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 5px;
-
     margin: 0 16px 12px;
-
     color: #245bb5;
     font-size: 12px;
 }
@@ -366,11 +305,9 @@
 .dokumen-saya .document-tag-filter button {
     margin-left: 4px;
     padding: 2px 5px;
-
     border: 0;
     background: transparent;
     color: #667085;
-
     font-size: 11px;
     cursor: pointer;
     text-decoration: underline;
@@ -380,10 +317,7 @@
     color: #1757a6;
 }
 
-/* ==================================================
-   PANEL TABEL DOKUMEN
-================================================== */
-
+/* PANEL TABEL DOKUMEN */
 .dokumen-saya .document-list {
     position: relative;
     display: flex;
@@ -392,18 +326,13 @@
     width: 100%;
     min-width: 0;
     min-height: 0;
-
     box-sizing: border-box;
     margin-top: 0;
     padding: 0;
-
     overflow: hidden;
-
     border: 1px solid #e0e7f0;
     border-radius: 10px;
-
     background: #fff;
-
     box-shadow:
         0 3px 10px rgba(31, 65, 115, 0.045),
         0 1px 3px rgba(31, 65, 115, 0.025);
@@ -418,22 +347,15 @@
     min-height: 0;
 }
 
-/* ==================================================
-   AREA SCROLL TABEL
-   Hanya area ini yang digulir.
-   Header tabel tetap terlihat.
-================================================== */
-
+/* AREA SCROLL TABEL */
 .dokumen-saya .document-table-scroll {
     flex: 1 1 0;
     width: 100%;
     height: 0;
     max-height: none;
     min-height: 0;
-
     overflow: auto;
     overscroll-behavior: contain;
-
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
     scrollbar-gutter: stable;
@@ -457,18 +379,13 @@
     background: #94a3b8;
 }
 
-/* ==================================================
-   TABEL DOKUMEN
-================================================== */
-
+/* TABEL DOKUMEN */
 .dokumen-saya .document-table {
     width: 100%;
     min-width: 760px;
-
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
-
     color: #344054;
     font-size: 13px;
     letter-spacing: normal;
@@ -478,53 +395,31 @@
 .dokumen-saya .document-table th,
 .dokumen-saya .document-table td {
     box-sizing: border-box;
-    padding: 14px 12px;
-
+    padding: 7px 12px;
     border-bottom: 1px solid #e5eaf1;
-
     text-align: center;
     vertical-align: middle;
 }
 
-/* Header tabel tetap berada di bagian atas saat scroll. */
 .dokumen-saya .document-table thead th {
     position: sticky;
     top: 0;
     z-index: 2;
-
     height: 52px;
-    padding-top: 15px;
-    padding-bottom: 15px;
-
+    padding: 15px 12px;
     background: #f8faff;
     color: #31568f;
-
     font-size: 13px;
     font-weight: 700;
     text-align: center;
-
     border-bottom: 1px solid #e1e9f4;
 }
 
-.dokumen-saya .document-table th:nth-child(1) {
-    width: 23%;
-}
-
-.dokumen-saya .document-table th:nth-child(2) {
-    width: 18%;
-}
-
-.dokumen-saya .document-table th:nth-child(3) {
-    width: 19%;
-}
-
-.dokumen-saya .document-table th:nth-child(4) {
-    width: 18%;
-}
-
-.dokumen-saya .document-table th:nth-child(5) {
-    width: 22%;
-}
+.dokumen-saya .document-table th:nth-child(1) { width: 23%; }
+.dokumen-saya .document-table th:nth-child(2) { width: 18%; }
+.dokumen-saya .document-table th:nth-child(3) { width: 19%; }
+.dokumen-saya .document-table th:nth-child(4) { width: 18%; }
+.dokumen-saya .document-table th:nth-child(5) { width: 22%; }
 
 .dokumen-saya .document-table th:first-child {
     text-align: left;
@@ -548,8 +443,16 @@
 }
 
 .dokumen-saya .document-table tbody tr {
-    height: 72px;
+    height: 58px;
     transition: background-color 160ms ease;
+}
+
+.dokumen-saya .document-table tbody td {
+    height: 58px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+    box-sizing: border-box;
+    vertical-align: middle;
 }
 
 .dokumen-saya .document-table tbody tr:hover {
@@ -560,18 +463,15 @@
     border-bottom: 0;
 }
 
-/* ==================================================
-   JUDUL DOKUMEN DAN IKON FILE
-================================================== */
-
+/* JUDUL DOKUMEN DAN IKON FILE */
 .dokumen-saya .document-title-cell {
     display: flex;
     align-items: center;
     gap: 11px;
-
     width: 100%;
+    height: 42px;
     min-width: 0;
-
+    overflow: hidden;
     text-align: left;
 }
 
@@ -580,41 +480,34 @@
     flex: 0 0 42px;
     align-items: center;
     justify-content: center;
-
     width: 42px;
     height: 42px;
     box-sizing: border-box;
-
     border: 1px solid transparent;
     border-radius: 10px;
-
     transition:
         transform 180ms ease,
         box-shadow 180ms ease;
 }
 
-/* PDF */
 .dokumen-saya .document-file-icon.pdf {
     border-color: #f6d5d5;
     background: #fff0f0;
     color: #dc4545;
 }
 
-/* Word */
 .dokumen-saya .document-file-icon.word {
     border-color: #d4e4fc;
     background: #edf4ff;
     color: #2874d0;
 }
 
-/* Excel */
 .dokumen-saya .document-file-icon.excel {
     border-color: #ccebd9;
     background: #eaf8f0;
     color: #21965b;
 }
 
-/* File lainnya */
 .dokumen-saya .document-file-icon.other {
     border-color: #e3d8fa;
     background: #f3efff;
@@ -625,64 +518,66 @@
     display: block;
     min-width: 0;
     overflow: hidden;
-
     color: #26364d;
     font-size: 13px;
     font-weight: 600;
-    line-height: 1.5;
-
+    line-height: 1.4;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* ==================================================
-   TAG DOKUMEN
-================================================== */
-
-.dokumen-saya .document-tags {
+/* TAG DOKUMEN - DISESUAIKAN DENGAN DOKUMEN DIVISI */
+.app-layout .app-main .dokumen-saya .document-tags {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 5px;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 3px;
+    overflow: hidden;
 }
 
-.dokumen-saya .document-tags.single {
+.app-layout .app-main .dokumen-saya .document-tags.single,
+.app-layout .app-main .dokumen-saya .document-tags.multiple {
     justify-content: center;
 }
 
-.dokumen-saya .document-tags.multiple {
-    justify-content: flex-start;
-}
-
-.dokumen-saya .document-tag {
-    padding: 3px 8px;
-
+.app-layout .app-main .dokumen-saya .document-tag {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 2px 5px;
     border: 1px solid #9fc2ff;
     border-radius: 999px;
-
     background: #e7f0ff;
     color: #245bb5;
-
-    font-size: 11px;
+    font-family: Inter, Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     cursor: pointer;
-
     transition:
         border-color 160ms ease,
         background 160ms ease,
         box-shadow 160ms ease;
 }
 
-.dokumen-saya .document-tag:hover,
-.dokumen-saya .document-tag.active {
+.app-layout .app-main .dokumen-saya .document-tag:hover,
+.app-layout .app-main .dokumen-saya .document-tag.active {
     border-color: #2563eb;
     background: #cfe1ff;
     box-shadow: 0 0 0 2px rgb(37 99 235 / 12%);
 }
 
-/* ==================================================
-   TOMBOL AKSI
-================================================== */
-
+/* TOMBOL AKSI */
 .dokumen-saya .document-actions {
     white-space: nowrap;
 }
@@ -692,26 +587,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     min-height: 27px;
     box-sizing: border-box;
     margin: 0 2px;
     padding: 3px 7px;
-
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-
     background: #fff;
     color: #344054;
-
     font-size: 12px;
     line-height: 1.2;
     text-decoration: none;
     vertical-align: middle;
     white-space: nowrap;
-
     cursor: pointer;
-
     transition:
         border-color 160ms ease,
         background 160ms ease,
@@ -743,23 +632,16 @@
     color: #b42318;
 }
 
-/* ==================================================
-   STATUS DOKUMEN
-================================================== */
-
+/* STATUS DOKUMEN */
 .dokumen-saya .document-status {
     display: inline-block;
     flex: none;
-
     min-width: 96px;
     box-sizing: border-box;
     padding: 6px 10px;
-
     border-radius: 20px;
-
     background: #fff5dc;
     color: #936400;
-
     font-size: 12px;
     font-weight: 600;
     text-align: center;
@@ -781,19 +663,14 @@
     color: #b42318;
 }
 
-/* ==================================================
-   EMPTY STATE
-================================================== */
-
+/* EMPTY STATE */
 .dokumen-saya .document-empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     min-height: 190px;
     padding: 32px 20px;
-
     text-align: center;
 }
 
@@ -811,10 +688,7 @@
     line-height: 1.6;
 }
 
-/* ==================================================
-   FOOTER
-================================================== */
-
+/* FOOTER */
 .dokumen-saya .dashboard-footer {
     padding: 16px 0 0;
     color: #8590a0;
@@ -825,20 +699,14 @@
     padding: 0 5px;
 }
 
-/* ==================================================
-   MODAL PRATINJAU DAN EDIT
-================================================== */
-
+/* MODAL PRATINJAU DAN EDIT */
 .dokumen-saya .document-preview-backdrop {
     position: fixed;
     z-index: 50;
     inset: 0;
-
     display: grid;
     place-items: center;
-
     padding: 24px;
-
     background: rgba(15, 25, 50, 0.48);
     backdrop-filter: blur(3px);
 }
@@ -847,17 +715,13 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-
     width: min(760px, 100%);
     max-height: calc(100vh - 48px);
     box-sizing: border-box;
-
     overflow-y: auto;
     padding: 25px;
-
     border: 1px solid #e4eaf2;
     border-radius: 10px;
-
     background: #fff;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
 }
@@ -886,20 +750,14 @@
 .dokumen-saya .document-preview-modal header button {
     flex-shrink: 0;
     align-self: flex-start;
-
     padding: 7px 13px;
-
     border: 1px solid #d5deeb;
     border-radius: 10px;
-
     background: #fff;
     color: #475467;
-
     font-size: 13px;
     font-weight: 600;
-
     cursor: pointer;
-
     transition:
         background 180ms ease,
         border-color 180ms ease;
@@ -910,16 +768,12 @@
     background: #f1f6ff;
 }
 
-/* ==================================================
-   ISI PRATINJAU
-================================================== */
-
+/* ISI PRATINJAU */
 .dokumen-saya .document-preview-frame {
     width: 100%;
     height: min(48vh, 500px);
     min-height: 260px;
     flex: 0 1 auto;
-
     border: 1px solid #dce4ef;
     border-radius: 10px;
 }
@@ -928,15 +782,11 @@
 .dokumen-saya .document-preview-html {
     max-height: 500px;
     overflow: auto;
-
     padding: 18px 20px;
-
     border: 1px solid #dce4ef;
     border-radius: 10px;
-
     background: #fff;
     color: #344054;
-
     font-size: 13px;
     line-height: 1.6;
 }
@@ -962,10 +812,7 @@
     color: #b42318;
 }
 
-/* ==================================================
-   RIWAYAT VERSI
-================================================== */
-
+/* RIWAYAT VERSI */
 .dokumen-saya .document-version-history h3 {
     margin: 4px 0 8px;
     color: #172033;
@@ -978,9 +825,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-
     padding: 12px 0;
-
     border-bottom: 1px solid #edf0f4;
 }
 
@@ -1008,25 +853,17 @@
     font-size: 13px;
 }
 
-/* ==================================================
-   TOMBOL UNDUH
-================================================== */
-
+/* TOMBOL UNDUH */
 .dokumen-saya .document-download-button {
     align-self: flex-end;
-
     padding: 10px 20px;
-
     border: 0;
     border-radius: 10px;
-
     background: #1764cf;
     color: #fff;
-
     font-size: 14px;
     font-weight: 650;
     text-decoration: none;
-
     transition:
         background 180ms ease,
         transform 180ms ease,
@@ -1042,24 +879,17 @@
     transform: scale(0.97);
 }
 
-/* ==================================================
-   MODAL EDIT DOKUMEN
-================================================== */
-
+/* MODAL EDIT DOKUMEN */
 .dokumen-saya .document-edit-modal {
     display: grid;
     gap: 14px;
-
     width: min(470px, 100%);
     max-height: 92vh;
     box-sizing: border-box;
-
     overflow-y: auto;
     padding: 24px;
-
     border: 1px solid #e4eaf2;
     border-radius: 10px;
-
     background: #fff;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
 }
@@ -1083,13 +913,10 @@
     width: 100%;
     box-sizing: border-box;
     padding: 10px 12px;
-
     border: 1px solid #d9dee7;
     border-radius: 10px;
-
     background: #fff;
     color: #344054;
-
     font: inherit;
 }
 
@@ -1138,17 +965,13 @@
 
 .dokumen-saya .document-edit-actions button {
     padding: 10px 16px;
-
     border: 1px solid #d9dee7;
     border-radius: 10px;
-
     background: #fff;
     color: #344054;
-
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-
     transition:
         background 160ms ease,
         border-color 160ms ease;
@@ -1175,10 +998,7 @@
     cursor: not-allowed;
 }
 
-/* ==================================================
-   RESPONSIVE TABLET
-================================================== */
-
+/* RESPONSIVE TABLET */
 @media (max-width: 900px) {
     .dokumen-saya .document-table {
         min-width: 760px;
@@ -1189,10 +1009,7 @@
     }
 }
 
-/* ==================================================
-   RESPONSIVE MOBILE
-================================================== */
-
+/* RESPONSIVE MOBILE */
 @media (max-width: 700px) {
     .dokumen-saya .page-header {
         display: block;
@@ -1234,10 +1051,8 @@
     .dokumen-saya .document-tabs {
         flex-wrap: nowrap;
         gap: 7px;
-
         margin: 17px 0 14px;
         padding: 0;
-
         overflow-x: auto;
         scrollbar-width: thin;
     }
@@ -1269,7 +1084,19 @@
 
     .dokumen-saya .document-table th,
     .dokumen-saya .document-table td {
-        padding: 12px 10px;
+        padding: 7px 10px;
+    }
+
+    .dokumen-saya .document-table tbody tr,
+    .dokumen-saya .document-table tbody td {
+        height: 58px;
+        min-height: 58px;
+        max-height: 58px;
+    }
+
+    .dokumen-saya .document-table tbody td {
+        padding-top: 7px;
+        padding-bottom: 7px;
     }
 
     .dokumen-saya .document-file-icon {
@@ -1312,10 +1139,7 @@
     }
 }
 
-/* ==================================================
-   REDUCED MOTION
-================================================== */
-
+/* REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
     .dokumen-saya *,
     .dokumen-saya *::before,

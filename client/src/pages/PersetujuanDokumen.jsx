@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -429,7 +428,8 @@ export default function PersetujuanDokumen() {
           <span>Judul Dokumen</span>
           <span>Pengunggah</span>
           <span>Tanggal</span>
-          <span>{tab === 'menunggu' ? 'Status' : 'Keputusan'}</span>
+          <span>Keputusan</span>
+          {/* <span>{tab === 'menunggu' ? 'Status' : 'Keputusan'}</span> */}
           <span>Aksi</span>
         </div>
 
