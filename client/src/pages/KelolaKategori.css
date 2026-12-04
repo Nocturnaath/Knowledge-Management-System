@@ -201,14 +201,14 @@
 .kategori-actions button {
   position: relative;
   z-index: 1;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 28px;
+  padding: 3px 8px;
   border: 1px solid #9da2aa;
-  border-radius: 8px;
+  border-radius: 7px;
   background: #fff;
   color: #333;
   font-family: Inter, Arial, sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
 }
 

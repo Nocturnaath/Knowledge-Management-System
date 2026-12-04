@@ -323,7 +323,7 @@
 
 .document-version-row {
   display: grid;
-  grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 9px 0;
   border-top: 1px solid #e5e7eb;

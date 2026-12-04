@@ -172,7 +172,8 @@
   min-width: 0;
   min-height: 0;
   flex: 1 1 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #cbd8e8 transparent;
@@ -196,19 +197,66 @@
   background: #aabbd1;
 }
 
+.division-table tbody {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd8e8 transparent;
+}
+
+.division-table tbody::-webkit-scrollbar {
+  width: 8px;
+}
+
+.division-table tbody::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.division-table tbody::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #cbd8e8;
+}
+
+.division-table tbody::-webkit-scrollbar-thumb:hover {
+  background: #aabbd1;
+}
+
 /* =========================================
    TABEL DOKUMEN
 ========================================= */
 
 .division-table {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   width: 100%;
   min-width: 900px;
+  height: 100%;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
   color: #344054;
   font-size: 13px;
   white-space: nowrap;
+}
+
+.division-table thead {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 8px;
+}
+
+.division-table thead tr,
+.division-table tbody tr {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
 }
 
 /* PENGATURAN SEL TABEL */
@@ -224,9 +272,6 @@
 
 /* HEADER TABEL */
 .division-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   height: 52px;
   padding: 15px 12px;
   border-bottom: 1px solid #e1e9f4;
@@ -248,6 +293,12 @@
 .division-table th:nth-child(4) { width: 14%; }
 .division-table th:nth-child(5) { width: 17%; }
 .division-table th:nth-child(6) { width: 11%; }
+.division-table td:nth-child(1) { width: 23%; }
+.division-table td:nth-child(2) { width: 16%; }
+.division-table td:nth-child(3) { width: 19%; }
+.division-table td:nth-child(4) { width: 14%; }
+.division-table td:nth-child(5) { width: 17%; }
+.division-table td:nth-child(6) { width: 11%; }
 
 .division-table th:first-child,
 .division-table td:first-child {
@@ -655,7 +706,7 @@
 
 .division-version-history article {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
@@ -791,10 +842,16 @@
   box-sizing: border-box;
 }
 
-/* Cegah halaman utama mengalami scroll vertikal */
-.app-layout .app-main {
+/* Scroll dokumen divisi ditangani oleh tabel saat halaman divisi aktif */
+.app-layout .app-main:has(.division-page) {
   min-height: 0;
   overflow: hidden;
+}
+
+.app-layout .app-main:has(.division-page) .app-content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 /* Card tabel tetap mengikuti tinggi area halaman */

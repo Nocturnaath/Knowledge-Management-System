@@ -150,6 +150,9 @@ async function initDatabase() {
         category VARCHAR(100) NOT NULL,
         tags TEXT NULL,
         description TEXT NOT NULL,
+        extracted_text LONGTEXT NULL,
+        content_hash CHAR(64) NULL,
+        content_key CHAR(64) NULL,
         event_type ENUM('upload', 'update') NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE,
@@ -159,6 +162,21 @@ async function initDatabase() {
     `);
     try {
       await pool.query('ALTER TABLE document_versions ADD COLUMN tags TEXT NULL');
+    } catch (error) {
+      if (error.code !== 'ER_DUP_FIELDNAME') throw error;
+    }
+    try {
+      await pool.query('ALTER TABLE document_versions ADD COLUMN extracted_text LONGTEXT NULL');
+    } catch (error) {
+      if (error.code !== 'ER_DUP_FIELDNAME') throw error;
+    }
+    try {
+      await pool.query('ALTER TABLE document_versions ADD COLUMN content_hash CHAR(64) NULL');
+    } catch (error) {
+      if (error.code !== 'ER_DUP_FIELDNAME') throw error;
+    }
+    try {
+      await pool.query('ALTER TABLE document_versions ADD COLUMN content_key CHAR(64) NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }

@@ -354,16 +354,16 @@
     height: 0;
     max-height: none;
     min-height: 0;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-    scrollbar-gutter: stable;
+    scrollbar-color: #cbd8e8 transparent;
 }
 
 .dokumen-saya .document-table-scroll::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
 }
 
 .dokumen-saya .document-table-scroll::-webkit-scrollbar-track {
@@ -372,17 +372,49 @@
 
 .dokumen-saya .document-table-scroll::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: #cbd5e1;
+    background: #cbd8e8;
 }
 
 .dokumen-saya .document-table-scroll::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #aabbd1;
+}
+
+.dokumen-saya .document-table tbody {
+    display: block;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd8e8 transparent;
+}
+
+.dokumen-saya .document-table tbody::-webkit-scrollbar {
+    width: 8px;
+}
+
+.dokumen-saya .document-table tbody::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dokumen-saya .document-table tbody::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #cbd8e8;
+}
+
+.dokumen-saya .document-table tbody::-webkit-scrollbar-thumb:hover {
+    background: #aabbd1;
 }
 
 /* TABEL DOKUMEN */
 .dokumen-saya .document-table {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
     width: 100%;
     min-width: 760px;
+    height: 100%;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
@@ -390,6 +422,21 @@
     font-size: 13px;
     letter-spacing: normal;
     white-space: nowrap;
+}
+
+.dokumen-saya .document-table thead {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 8px;
+}
+
+.dokumen-saya .document-table thead tr,
+.dokumen-saya .document-table tbody tr {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
 }
 
 .dokumen-saya .document-table th,
@@ -402,9 +449,6 @@
 }
 
 .dokumen-saya .document-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     height: 52px;
     padding: 15px 12px;
     background: #f8faff;
@@ -415,11 +459,16 @@
     border-bottom: 1px solid #e1e9f4;
 }
 
-.dokumen-saya .document-table th:nth-child(1) { width: 23%; }
-.dokumen-saya .document-table th:nth-child(2) { width: 18%; }
-.dokumen-saya .document-table th:nth-child(3) { width: 19%; }
-.dokumen-saya .document-table th:nth-child(4) { width: 18%; }
-.dokumen-saya .document-table th:nth-child(5) { width: 22%; }
+.dokumen-saya .document-table th:nth-child(1),
+.dokumen-saya .document-table td:nth-child(1) { width: 23%; }
+.dokumen-saya .document-table th:nth-child(2),
+.dokumen-saya .document-table td:nth-child(2) { width: 18%; }
+.dokumen-saya .document-table th:nth-child(3),
+.dokumen-saya .document-table td:nth-child(3) { width: 19%; }
+.dokumen-saya .document-table th:nth-child(4),
+.dokumen-saya .document-table td:nth-child(4) { width: 18%; }
+.dokumen-saya .document-table th:nth-child(5),
+.dokumen-saya .document-table td:nth-child(5) { width: 22%; }
 
 .dokumen-saya .document-table th:first-child {
     text-align: left;

@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search, FileText, FileSpreadsheet, FileType, File as FileIcon } from 'lucide-react';
 import CategoryFilter from '../components/CategoryFilter';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
 import './DokumenSaya.css';
@@ -455,6 +456,33 @@ export default function DokumenSaya() {
   });
 
   const noDocuments = documents.length === 0;
+  const hasAdditionalFilters = Boolean(
+    searchQuery.trim() ||
+    selectedTag ||
+    selectedCategory !== 'Kategori',
+  );
+  const emptyStateTitle = hasAdditionalFilters
+    ? 'Dokumen tidak ditemukan'
+    : activeTab === 'Menunggu Persetujuan'
+      ? 'Belum ada dokumen yang menunggu persetujuan'
+      : activeTab === 'Disetujui'
+        ? 'Belum ada dokumen yang disetujui'
+        : activeTab === 'Ditolak'
+          ? 'Belum ada dokumen yang ditolak'
+          : noDocuments
+            ? 'Belum ada dokumen'
+            : 'Dokumen tidak ditemukan';
+  const emptyStateMessage = hasAdditionalFilters
+    ? 'Coba ubah kata kunci atau filter pencarian.'
+    : activeTab === 'Menunggu Persetujuan'
+      ? 'Dokumen yang menunggu persetujuan akan muncul di sini.'
+      : activeTab === 'Disetujui'
+        ? 'Dokumen yang disetujui akan muncul di sini.'
+        : activeTab === 'Ditolak'
+          ? 'Dokumen yang ditolak akan muncul di sini.'
+          : noDocuments
+            ? 'Dokumen yang Anda unggah akan muncul di sini.'
+            : 'Coba ubah kata kunci atau filter pencarian.';
 
   const tanggal = new Date().toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -626,17 +654,8 @@ export default function DokumenSaya() {
                         <tr>
                           <td colSpan="5">
                             <div className="document-empty-state">
-                              <h2>
-                                {noDocuments
-                                  ? 'Belum ada dokumen'
-                                  : 'Dokumen tidak ditemukan'}
-                              </h2>
-
-                              <p>
-                                {noDocuments
-                                  ? 'Dokumen yang Anda unggah akan muncul di sini.'
-                                  : 'Coba ubah kata kunci atau filter pencarian.'}
-                              </p>
+                              <h2>{emptyStateTitle}</h2>
+                              <p>{emptyStateMessage}</p>
                             </div>
                           </td>
                         </tr>
@@ -872,22 +891,7 @@ export default function DokumenSaya() {
                 ) : (
                   versions.map((version) => (
                     <article key={version.id}>
-                      <div>
-                        <strong>
-                          v{version.version} ·{' '}
-                          {version.eventType === 'upload'
-                            ? 'Dokumen pertama diunggah'
-                            : 'Pembaruan dokumen'}
-                        </strong>
-
-                        <small>
-                          Diunggah oleh {version.uploader}
-                        </small>
-                      </div>
-
-                      <time>
-                        {formatDocumentDate(version.createdAt)}
-                      </time>
+                      <DocumentVersionEntry version={version} />
                     </article>
                   ))
                 )}
@@ -1029,11 +1033,6 @@ export default function DokumenSaya() {
               <label className="document-edit-checkbox">
                 <input
                   type="checkbox"
-                  disabled={
-                    !user?.permissions?.includes(
-                      'dokumen.publikasi',
-                    )
-                  }
                   checked={editForm.isPublic}
                   onChange={(event) =>
                     setEditForm({

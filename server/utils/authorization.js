@@ -7,12 +7,12 @@ function mergeEffectivePermissions(rolePermissions, overrides) {
   return [...effective];
 }
 
-function canRemoveLastSuperAdmin(superAdminCount, removingSuperAdmin) {
-  return !(removingSuperAdmin && superAdminCount <= 1);
+function canRemoveSuperAdmin(superAdminCount, removingSuperAdmin) {
+  return !removingSuperAdmin || superAdminCount > 1;
 }
 
 function isPublicDocumentAccessible(document) {
   return document.status === 'approved' && Boolean(document.isPublic);
 }
 
-module.exports = { mergeEffectivePermissions, canRemoveLastSuperAdmin, isPublicDocumentAccessible };
+module.exports = { mergeEffectivePermissions, canRemoveSuperAdmin, isPublicDocumentAccessible };

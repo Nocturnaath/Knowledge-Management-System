@@ -430,6 +430,38 @@
   border-collapse: collapse;
 }
 
+.home-preview-version-history {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #d9dde6;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.home-preview-version-history h3 {
+  margin: 0 0 10px;
+  color: #172033;
+  font-size: 15px;
+}
+
+.home-preview-version-history > p {
+  margin: 6px 0;
+  color: #667085;
+  font-size: 13px;
+}
+
+.home-preview-version-history > p.error {
+  color: #b42318;
+}
+
+.home-preview-version-history article + article {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #d9dde6;
+}
+
 .home-preview-html td,
 .home-preview-html th {
   padding: 6px 10px;

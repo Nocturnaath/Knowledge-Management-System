@@ -1,5 +1,6 @@
 const express = require('express');
 const fs = require('fs');
+const crypto = require('crypto');
 const multer = require('multer');
 const path = require('path');
 const WordExtractor = require('word-extractor');
@@ -8,6 +9,10 @@ const XLSX = require('xlsx');
 const { PDFParse } = require('pdf-parse');
 const db = require('../config/db');
 const { verifyToken, getEffectivePermissions, requirePermission } = require('../middleware/authMiddleware');
+const {
+  compareDocumentVersions,
+  fingerprintExtractedText,
+} = require('../utils/documentVersions');
 
 const router = express.Router();
 const uploadDirectory = path.join(__dirname, '..', 'uploads', 'documents');
@@ -104,6 +109,35 @@ async function indexDocumentText(documentId, storedFileName) {
   return extractedText;
 }
 
+function hashFile(filePath) {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(filePath);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+async function getVersionSnapshot(storedFileName) {
+  const safeFileName = path.basename(storedFileName || '');
+  const filePath = path.join(uploadDirectory, safeFileName);
+  if (!safeFileName || !fs.existsSync(filePath)) {
+    return { extractedText: '', contentHash: null };
+  }
+
+  const [extractedText, contentHash] = await Promise.all([
+    extractDocumentText(filePath),
+    hashFile(filePath),
+  ]);
+  const contentKey = fingerprintExtractedText(extractedText);
+  return {
+    extractedText: extractedText.slice(0, 2 * 1024 * 1024),
+    contentHash,
+    contentKey,
+  };
+}
+
 async function populateExtractedText(rows) {
   await Promise.all(rows.map(async (row) => {
     if (typeof row.extractedText === 'string' && row.extractedText.length > 0) return;
@@ -131,17 +165,30 @@ router.post('/reindex', verifyToken, async (req, res) => {
 });
 
 async function recordVersion(document, userId, eventTypeOverride = null) {
+  const snapshot = await getVersionSnapshot(document.storedFileName);
   const [rows] = await db.query(
-    `SELECT COUNT(*) AS versionCount
+    `SELECT COALESCE(MAX(version_number), 0) AS versionCount
      FROM document_versions
-     WHERE LOWER(title) = LOWER(?)`,
-    [document.title],
+     WHERE LOWER(title) = LOWER(?)
+        OR (? IS NOT NULL AND content_key = ?)
+        OR (? IS NOT NULL AND content_hash = ?)`,
+    [
+      document.title,
+      snapshot.contentKey,
+      snapshot.contentKey,
+      snapshot.contentHash,
+      snapshot.contentHash,
+    ],
   );
   const versionCount = Number(rows[0].versionCount || 0);
+  const [documentRows] = await db.query(
+    'SELECT created_at AS createdAt FROM documents WHERE id = ?',
+    [document.id],
+  );
   await db.query(
     `INSERT INTO document_versions
-      (document_id, version_number, user_id, title, file_name, stored_file_name, category, tags, description, event_type)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (document_id, version_number, user_id, title, file_name, stored_file_name, category, tags, description, event_type, extracted_text, content_hash, content_key, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       document.id,
       versionCount + 1,
@@ -153,7 +200,15 @@ async function recordVersion(document, userId, eventTypeOverride = null) {
       JSON.stringify(normalizeTags(document.tags)),
       document.description,
       eventTypeOverride || (versionCount === 0 ? 'upload' : 'update'),
+      snapshot.extractedText,
+      snapshot.contentHash,
+      snapshot.contentKey,
+      documentRows[0]?.createdAt || new Date(),
     ],
+  );
+  await db.query(
+    'UPDATE documents SET extracted_text = ? WHERE id = ?',
+    [snapshot.extractedText, document.id],
   );
 }
 
@@ -308,40 +363,145 @@ router.get('/preview/:fileName', verifyToken, async (req, res) => {
   }
 });
 
-router.get('/:id/versions', verifyToken, async (req, res) => {
+async function sendDocumentVersions(req, res, publicOnly = false) {
   try {
     await ensureVersionTable();
     const [documents] = await db.query(
-      'SELECT title FROM documents WHERE id = ?',
+      `SELECT title, stored_file_name AS storedFileName, status,
+              is_public AS isPublic
+       FROM documents
+       WHERE id = ?`,
       [req.params.id],
     );
-    if (documents.length === 0) {
+    if (
+      documents.length === 0 ||
+      (publicOnly &&
+        (documents[0].status !== 'approved' ||
+          Number(documents[0].isPublic) !== 1))
+    ) {
       return res.status(404).json({ success: false, message: 'Dokumen tidak ditemukan.' });
     }
+    const [latestVersions] = await db.query(
+      `SELECT id, extracted_text AS extractedText, content_hash AS contentHash,
+              content_key AS contentKey
+       FROM document_versions
+       WHERE document_id = ?
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1`,
+      [req.params.id],
+    );
+    let currentContentHash = latestVersions[0]?.contentHash || null;
+    let currentContentKey = latestVersions[0]?.contentKey || null;
+    if (!currentContentHash || !currentContentKey) {
+      const currentSnapshot = await getVersionSnapshot(documents[0].storedFileName);
+      currentContentHash = currentContentHash || currentSnapshot.contentHash;
+      currentContentKey = currentContentKey || currentSnapshot.contentKey;
+      if ((currentContentHash || currentContentKey) && latestVersions[0]) {
+        await db.query(
+          `UPDATE document_versions
+           SET extracted_text = ?, content_hash = ?, content_key = ?
+           WHERE id = ?`,
+          [
+            latestVersions[0].extractedText || currentSnapshot.extractedText,
+            currentContentHash,
+            currentContentKey,
+            latestVersions[0].id,
+          ],
+        );
+      }
+    }
+
+    const publicVersionFilter = publicOnly
+      ? `AND EXISTS (
+           SELECT 1
+           FROM documents public_document
+           WHERE public_document.id = v.document_id
+             AND public_document.status = 'approved'
+             AND public_document.is_public = TRUE
+         )`
+      : '';
     const [versions] = await db.query(
       `SELECT
         v.id,
-        v.version_number AS version,
         v.title,
         v.file_name AS fileName,
         v.stored_file_name AS storedFileName,
         v.category,
         v.description,
+        v.extracted_text AS extractedText,
+        v.content_hash AS contentHash,
+        v.content_key AS contentKey,
         v.event_type AS eventType,
         v.created_at AS createdAt,
         u.nama_lengkap AS uploader
       FROM document_versions v
       JOIN users u ON u.id = v.user_id
-      WHERE v.document_id = ? OR LOWER(v.title) = LOWER(?)
-      ORDER BY v.created_at ASC, v.id ASC`,
-      [req.params.id, documents[0].title],
+      WHERE (
+           v.document_id = ?
+           OR LOWER(v.title) = LOWER(?)
+           OR (? IS NOT NULL AND v.content_key = ?)
+           OR (? IS NOT NULL AND v.content_hash = ?)
+         )
+         ${publicVersionFilter}
+      ORDER BY v.created_at ASC, v.document_id ASC, v.id ASC`,
+      [
+        req.params.id,
+        documents[0].title,
+        currentContentKey,
+        currentContentKey,
+        currentContentHash,
+        currentContentHash,
+      ],
     );
-    return res.json({ success: true, versions });
+    await Promise.all(versions.map(async (version) => {
+      if (version.contentHash && version.contentKey) return;
+
+      const snapshot = await getVersionSnapshot(version.storedFileName);
+      if (!snapshot.contentHash && !snapshot.contentKey) return;
+
+      version.extractedText = version.extractedText || snapshot.extractedText;
+      version.contentHash = version.contentHash || snapshot.contentHash;
+      version.contentKey = version.contentKey || snapshot.contentKey;
+      await db.query(
+        `UPDATE document_versions
+         SET extracted_text = ?, content_hash = ?, content_key = ?
+         WHERE id = ?`,
+        [
+          version.extractedText,
+          version.contentHash,
+          version.contentKey,
+          version.id,
+        ],
+      );
+    }));
+
+    const numberedVersions = versions.map((version, index) => {
+      const { extractedText, contentHash, contentKey, ...publicVersion } = version;
+      const comparison = index === 0
+        ? null
+        : compareDocumentVersions(versions[index - 1], version);
+      return {
+        ...publicVersion,
+        version: index + 1,
+        hasChanges: comparison?.hasChanges || false,
+        contentComparable: comparison?.contentComparable || false,
+        contentChanged: comparison?.contentChanged || false,
+        changes: comparison?.changes || [],
+      };
+    });
+    return res.json({ success: true, versions: numberedVersions });
   } catch (error) {
     console.error('Error mengambil versi dokumen:', error);
     return res.status(500).json({ success: false, message: 'Gagal mengambil riwayat versi dokumen.' });
   }
-});
+}
+
+router.get('/public/:id/versions', (req, res) =>
+  sendDocumentVersions(req, res, true),
+);
+router.get('/:id/versions', verifyToken, (req, res) =>
+  sendDocumentVersions(req, res),
+);
 
 router.get('/divisi', verifyToken, async (req, res) => {
   try {
@@ -488,14 +648,6 @@ router.put('/:id', verifyToken, (req, res) => {
         if (req.file) fs.unlinkSync(req.file.path);
         return res.status(404).json({ success: false, message: 'Dokumen tidak ditemukan.' });
       }
-      if (isPublic === 'true') {
-        const permissions = await getEffectivePermissions(req.user.id);
-        if (!permissions.includes('dokumen.publikasi')) {
-          if (req.file) fs.unlinkSync(req.file.path);
-          return res.status(403).json({ success: false, message: 'Anda tidak memiliki izin mempublikasikan dokumen.' });
-        }
-      }
-
       const oldFileName = documents[0].storedFileName;
       const storedFileName = req.file ? req.file.filename : oldFileName;
       await db.query(
@@ -524,8 +676,6 @@ router.put('/:id', verifyToken, (req, res) => {
         tags,
         description: description.trim(),
       }, req.user.id, 'update');
-
-      await indexDocumentText(req.params.id, storedFileName);
 
       if (req.file && oldFileName !== storedFileName) {
         const oldPath = path.join(uploadDirectory, oldFileName);
@@ -615,11 +765,6 @@ router.post('/', verifyToken, requirePermission('dokumen.unggah'), (req, res) =>
 
     try {
       await ensureVersionTable();
-      const permissions = new Set(await getEffectivePermissions(req.user.id));
-      if (isPublic === 'true' && !permissions.has('dokumen.publikasi')) {
-        fs.unlinkSync(req.file.path);
-        return res.status(403).json({ success: false, message: 'Anda tidak memiliki izin mempublikasikan dokumen.' });
-      }
       const [result] = await db.query(
         `INSERT INTO documents
           (user_id, title, file_name, stored_file_name, category, application, tags, description, status, public_access, is_public)
@@ -646,9 +791,7 @@ router.post('/', verifyToken, requirePermission('dokumen.unggah'), (req, res) =>
         category,
         tags,
         description: description.trim(),
-      }, req.user.id);
-
-      await indexDocumentText(result.insertId, req.file.filename);
+      }, req.user.id, 'upload');
 
       return res.status(201).json({
         success: true,

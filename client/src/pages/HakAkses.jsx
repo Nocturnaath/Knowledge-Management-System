@@ -43,7 +43,7 @@ const VISIBLE_PERMISSION_KEYS = [
 ];
 
 export default function HakAkses() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const [data, setData] = useState(null);
   const [selectedRole, setSelectedRole] = useState('super_admin');
@@ -61,6 +61,9 @@ export default function HakAkses() {
   const [managerMode, setManagerMode] = useState('role');
   const [saving, setSaving] = useState(false);
   const [draftRoles, setDraftRoles] = useState([]);
+  const [draftUserPermissions, setDraftUserPermissions] = useState([]);
+  const [accessError, setAccessError] = useState('');
+  const [showSuperAdminNotice, setShowSuperAdminNotice] = useState(false);
   const [roleToAdd, setRoleToAdd] = useState('');
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [confirmRoleSave, setConfirmRoleSave] = useState(false);
@@ -173,81 +176,57 @@ export default function HakAkses() {
     }
   };
 
-  // Mengubah permission khusus pengguna
-  const ubahIzinPengguna = async (userId, key, allowed) => {
-    setError('');
+  const ubahDraftIzinPengguna = (key, allowed) => {
+    setAccessError('');
+    setDraftUserPermissions((permissions) =>
+      allowed
+        ? [...new Set([...permissions, key])]
+        : permissions.filter((permission) => permission !== key)
+    );
+  };
 
-    setData((d) => {
-      const pengguna = d.pengguna.map((user) =>
-        user.id === userId
-          ? {
-              ...user,
-              izin: allowed
-                ? [...new Set([...user.izin, key])]
-                : user.izin.filter((perm) => perm !== key),
-            }
-          : user
-      );
+  const simpanIzinPengguna = async () => {
+    if (!manager) return;
 
-      return { ...d, pengguna };
-    });
-
-    setManager((current) =>
-      current?.id === userId
-        ? {
-            ...current,
-            izin: allowed
-              ? [...new Set([...current.izin, key])]
-              : current.izin.filter((perm) => perm !== key),
-          }
-        : current
+    const savedPermissions = new Set(manager.izin || []);
+    const selectedPermissions = new Set(draftUserPermissions);
+    const changedPermissions = VISIBLE_PERMISSION_KEYS.filter(
+      (key) => savedPermissions.has(key) !== selectedPermissions.has(key)
     );
 
+    if (changedPermissions.length === 0) {
+      setManager(null);
+      return;
+    }
+
+    setSaving(true);
+    setAccessError('');
     try {
-      const res = await fetch(`${API_URL}/api/hak-akses/pengguna/${userId}`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ perm_key: key, allowed }),
-      });
+      for (const key of changedPermissions) {
+        const res = await fetch(`${API_URL}/api/hak-akses/pengguna/${manager.id}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            perm_key: key,
+            allowed: selectedPermissions.has(key),
+          }),
+        });
 
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        throw new Error(json.message || 'Gagal menyimpan perubahan.');
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || 'Gagal menyimpan perubahan hak akses.');
+        }
       }
 
       await muat();
+      setManager(null);
     } catch (err) {
-      setError(err.message || 'Gagal menyimpan perubahan.');
-
-      setData((d) => {
-        const pengguna = d.pengguna.map((user) =>
-          user.id === userId
-            ? {
-                ...user,
-                izin: allowed
-                  ? user.izin.filter((perm) => perm !== key)
-                  : [...new Set([...user.izin, key])],
-              }
-            : user
-        );
-
-        return { ...d, pengguna };
-      });
-
-      setManager((current) =>
-        current?.id === userId
-          ? {
-              ...current,
-              izin: allowed
-                ? current.izin.filter((perm) => perm !== key)
-                : [...new Set([...current.izin, key])],
-            }
-          : current
-      );
+      setAccessError(err.message || 'Gagal menyimpan perubahan hak akses.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -355,6 +334,18 @@ export default function HakAkses() {
   const activeVisiblePermissionCount = visiblePermissions.filter(
     (permission) => selectedRoleData.izin.includes(permission.key)
   ).length;
+  const superAdminCount = data.pengguna.filter(
+    (account) =>
+      account.role === 'super_admin' ||
+      account.roles?.includes('super_admin')
+  ).length;
+  const managerIsSuperAdmin =
+    manager?.role === 'super_admin' ||
+    manager?.roles?.includes('super_admin');
+  const managerIsSelf =
+    manager && String(manager.id) === String(user?.id);
+  const isSoleSuperAdminForSelf =
+    managerIsSelf && managerIsSuperAdmin && superAdminCount <= 1;
 
   return (
     <div className="ha-page">
@@ -371,8 +362,9 @@ export default function HakAkses() {
 
       {error && <div className="ha-pesan error">{error}</div>}
 
-      {/* KELOLA PERAN */}
-      <section className="ha-panel ha-role-panel">
+      <div className="ha-content-scroll">
+        {/* KELOLA PERAN */}
+        <section className="ha-panel ha-role-panel">
 
         <div className="ha-panel-title">
           <div className="ha-title-icon">
@@ -521,10 +513,10 @@ export default function HakAkses() {
           </div>
 
         </div>
-      </section>
+        </section>
 
-      {/* KELOLA PENGGUNA */}
-      <div className="ha-bottom-grid">
+        {/* KELOLA PENGGUNA */}
+        <div className="ha-bottom-grid">
 
         <section className="ha-panel ha-users-panel">
 
@@ -663,6 +655,7 @@ export default function HakAkses() {
                       setDraftRoles(userRoles);
                       setRoleToAdd('');
                       setConfirmRoleSave(false);
+                      setShowSuperAdminNotice(false);
                       setManagerMode('role');
                     }}
                   >
@@ -675,6 +668,7 @@ export default function HakAkses() {
 
           </div>
         </section>
+        </div>
       </div>
 
       {/* MODAL KELOLA AKSES */}
@@ -715,7 +709,10 @@ export default function HakAkses() {
               <button
                 type="button"
                 className={managerMode === 'role' ? 'active' : ''}
-                onClick={() => setManagerMode('role')}
+                onClick={() => {
+                  setShowSuperAdminNotice(false);
+                  setManagerMode('role');
+                }}
               >
                 <ShieldUser size={19} />
 
@@ -723,14 +720,17 @@ export default function HakAkses() {
                   <strong>Ganti Peran</strong>
                   <small>Ubah peran untuk pengguna ini.</small>
                 </span>
-
-                <ArrowRight size={16} />
               </button>
 
               <button
                 type="button"
                 className={managerMode === 'access' ? 'active' : ''}
-                onClick={() => setManagerMode('access')}
+                onClick={() => {
+                  setDraftUserPermissions(manager.izin || []);
+                  setAccessError('');
+                  setShowSuperAdminNotice(false);
+                  setManagerMode('access');
+                }}
               >
                 <KeyRound size={19} />
 
@@ -738,8 +738,6 @@ export default function HakAkses() {
                   <strong>Hanya Kelola Hak Akses</strong>
                   <small>Atur permission tambahan atau pengecualian.</small>
                 </span>
-
-                <ArrowRight size={16} />
               </button>
 
             </div>
@@ -752,6 +750,13 @@ export default function HakAkses() {
                   <strong>Role yang Dimiliki</strong>
                   <span>{draftRoles.length} aktif</span>
                 </div>
+
+                {showSuperAdminNotice && isSoleSuperAdminForSelf && (
+                  <p className="ha-super-admin-note" role="status">
+                    Tetapkan pengguna lain sebagai Super Admin terlebih dahulu.
+                    Posisi Super Admin tidak boleh kosong.
+                  </p>
+                )}
 
                 <div className="ha-draft-roles">
 
@@ -772,12 +777,17 @@ export default function HakAkses() {
                         <button
                           type="button"
                           aria-label={`Hapus peran ${meta.label}`}
-                          disabled={draftRoles.length === 1}
-                          onClick={() =>
+                          disabled={draftRoles.length === 1 && !isSoleSuperAdminForSelf}
+                          onClick={() => {
+                            if (role === 'super_admin' && isSoleSuperAdminForSelf) {
+                              setShowSuperAdminNotice(true);
+                              return;
+                            }
+                            setShowSuperAdminNotice(false);
                             setDraftRoles((roles) =>
                               roles.filter((item) => item !== role)
-                            )
-                          }
+                            );
+                          }}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -984,30 +994,57 @@ export default function HakAkses() {
 
             ) : (
 
-              <div className="ha-modal-permissions">
+              <>
+                <div className="ha-modal-permissions">
 
-                {visiblePermissions.map((perm) => (
-                  <label key={perm.key}>
+                  {visiblePermissions.map((perm) => (
+                    <label key={perm.key}>
 
-                    <input
-                      type="checkbox"
-                      checked={manager.izin.includes(perm.key)}
-                      disabled={manager.role === 'super_admin'}
-                      onChange={(event) =>
-                        ubahIzinPengguna(
-                          manager.id,
-                          perm.key,
-                          event.target.checked
-                        )
-                      }
-                    />
+                      <input
+                        type="checkbox"
+                        checked={draftUserPermissions.includes(perm.key)}
+                        disabled={manager.role === 'super_admin' || saving}
+                        onChange={(event) =>
+                          ubahDraftIzinPengguna(
+                            perm.key,
+                            event.target.checked
+                          )
+                        }
+                      />
 
-                    <span>{perm.label}</span>
+                      <span>{perm.label}</span>
 
-                  </label>
-                ))}
+                    </label>
+                  ))}
 
-              </div>
+                </div>
+
+                {accessError && (
+                  <p className="ha-access-error" role="alert">
+                    {accessError}
+                  </p>
+                )}
+
+                <div className="ha-modal-action">
+                  <button
+                    type="button"
+                    className="ha-secondary"
+                    disabled={saving}
+                    onClick={() => setManager(null)}
+                  >
+                    Batal
+                  </button>
+
+                  <button
+                    type="button"
+                    className="ha-primary"
+                    disabled={saving || manager.role === 'super_admin'}
+                    onClick={simpanIzinPengguna}
+                  >
+                    {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  </button>
+                </div>
+              </>
 
             )}
 

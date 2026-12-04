@@ -14,6 +14,7 @@ import { API_URL } from '../config';
 import './PersetujuanDokumen.css';
 import { spreadsheetToPreviewHtml } from '../utils/spreadsheetPreview';
 import { sanitizePreviewHtml } from '../utils/sanitizePreviewHtml';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 
 function formatDate(value) {
   if (!value) return '-';
@@ -113,6 +114,9 @@ export default function PersetujuanDokumen() {
   const [preview, setPreview] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState('');
+  const [versionHistory, setVersionHistory] = useState([]);
+  const [versionHistoryLoading, setVersionHistoryLoading] = useState(false);
+  const [versionHistoryError, setVersionHistoryError] = useState('');
 
   const [note, setNote] = useState('');
   const [search, setSearch] = useState('');
@@ -167,6 +171,48 @@ export default function PersetujuanDokumen() {
       setLoading(false);
     }
   }, [token]);
+
+  useEffect(() => {
+    if (!previewDocument?.id || !token) return undefined;
+
+    const controller = new AbortController();
+
+    const loadVersionHistory = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/dokumen/${encodeURIComponent(
+            previewDocument.id,
+          )}/versions`,
+          {
+            headers: {
+              Authorization: 'Bearer ' + token,
+            },
+            signal: controller.signal,
+          },
+        );
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memuat riwayat versi.');
+        }
+
+        setVersionHistory(data.versions || []);
+      } catch (requestError) {
+        if (!controller.signal.aborted) {
+          setVersionHistoryError(
+            requestError.message || 'Gagal memuat riwayat versi.',
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setVersionHistoryLoading(false);
+        }
+      }
+    };
+
+    loadVersionHistory();
+    return () => controller.abort();
+  }, [previewDocument?.id, token]);
 
   // Filter dokumen berdasarkan tab dan pencarian
   const visibleDocuments = useMemo(() => {
@@ -236,6 +282,9 @@ export default function PersetujuanDokumen() {
     setPreview(null);
     setPreviewError('');
     setPreviewLoading(true);
+    setVersionHistory([]);
+    setVersionHistoryError('');
+    setVersionHistoryLoading(Boolean(document.id && token));
 
     try {
       const extension = fileExtension(document);
@@ -329,6 +378,9 @@ export default function PersetujuanDokumen() {
   const jumlahMenunggu = documents.filter(
     (document) => document.status === 'pending',
   ).length;
+  const jumlahDisetujui = documents.filter(
+    (document) => document.status === 'approved',
+  ).length;
 
   return (
     <div className="ps-page">
@@ -417,7 +469,7 @@ export default function PersetujuanDokumen() {
           )}
 
           <span className="ps-tab-label">
-            Riwayat Persetujuan Dokumen
+            Riwayat Persetujuan Dokumen ({jumlahDisetujui})
           </span>
         </motion.button>
       </div>
@@ -753,6 +805,27 @@ export default function PersetujuanDokumen() {
                   }}
                 />
               )}
+
+            <section
+              className="ps-file-preview-version-history"
+              aria-label="Riwayat versi dokumen"
+            >
+              <h3>Riwayat Versi</h3>
+              {versionHistoryLoading && <p>Memuat riwayat versi...</p>}
+              {versionHistoryError && (
+                <p className="error">{versionHistoryError}</p>
+              )}
+              {!versionHistoryLoading &&
+                !versionHistoryError &&
+                versionHistory.length === 0 && (
+                  <p>Belum ada riwayat versi.</p>
+                )}
+              {versionHistory.map((version) => (
+                <article key={version.id}>
+                  <DocumentVersionEntry version={version} />
+                </article>
+              ))}
+            </section>
 
             <a
               className="ps-file-download"

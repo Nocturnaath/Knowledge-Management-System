@@ -185,7 +185,7 @@ function ApplicationSelect({ applications, value, onChange }) {
 }
 
 export default function UnggahDokumen() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fileInputRef = useRef(null);
@@ -481,17 +481,10 @@ export default function UnggahDokumen() {
             </span>
           </label>
 
-          <label
-            className={`upload-checkbox ${
-              !user?.permissions?.includes('dokumen.publikasi')
-                ? 'is-disabled'
-                : ''
-            }`}
-          >
+          <label className="upload-checkbox">
             <input
               type="checkbox"
               name="isPublic"
-              disabled={!user?.permissions?.includes('dokumen.publikasi')}
               checked={form.isPublic}
               onChange={updateField}
             />
@@ -501,12 +494,6 @@ export default function UnggahDokumen() {
                 Hanya gunakan untuk manual guide, troubleshooting, atau
                 pengumuman yang aman dibaca umum.
               </small>
-
-              {!user?.permissions?.includes('dokumen.publikasi') && (
-                <small className="upload-permission-note">
-                  Anda tidak memiliki izin untuk mengaktifkan akses ini.
-                </small>
-              )}
             </span>
           </label>
         </div>

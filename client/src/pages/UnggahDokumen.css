@@ -4,8 +4,12 @@
 ========================================= */
 
 .upload-page {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 860px;
+  height: 100%;
+  min-height: 0;
   margin: 0 auto;
   padding: 4px 0 24px;
   color: #243247;
@@ -19,6 +23,7 @@
 
 .upload-page-header {
   display: flex;
+  flex: 0 0 auto;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
@@ -91,15 +96,40 @@
 
 .upload-form {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 14px;
   width: 100%;
+  min-height: 0;
   padding: 23px 25px;
   border: 1px solid #e5ebf3;
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 3px 12px rgba(27, 55, 91, 0.055);
   box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bdc9d8 transparent;
+}
+
+.upload-form::-webkit-scrollbar {
+  width: 9px;
+}
+
+.upload-form::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.upload-form::-webkit-scrollbar-thumb {
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: #bdc9d8;
+}
+
+.upload-form::-webkit-scrollbar-thumb:hover {
+  background: #98a9bd;
 }
 
 /* =========================================
@@ -511,25 +541,6 @@
 
 .upload-checkbox .upload-field-help {
   margin-top: 3px;
-}
-
-.upload-checkbox.is-disabled {
-  cursor: not-allowed;
-}
-
-.upload-checkbox.is-disabled > span {
-  color: #8c96a5;
-}
-
-.upload-checkbox.is-disabled input {
-  cursor: not-allowed;
-}
-
-.upload-permission-note {
-  margin-top: 4px;
-  color: #b36a40;
-  font-size: 11px;
-  font-weight: 600;
 }
 
 /* =========================================

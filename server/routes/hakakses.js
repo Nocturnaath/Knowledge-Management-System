@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../config/db');
 const { verifyToken } = require('../middleware/authMiddleware');
+const { canRemoveSuperAdmin } = require('../utils/authorization');
 
 const router = express.Router();
 
@@ -143,34 +144,95 @@ router.put('/pengguna/:id/peran', async (req, res) => {
   }
   const uniqueRoles = [...new Set(roles)];
 
+  let connection;
+  let transactionStarted = false;
   try {
     await db.authorizationTablesReady;
-    const [users] = await db.query('SELECT role FROM users WHERE id = ?', [id]);
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+    transactionStarted = true;
+
+    const [superAdminRole] = await connection.query(
+      'SELECT id FROM roles WHERE slug = ? FOR UPDATE',
+      ['super_admin']
+    );
+    if (superAdminRole.length === 0) {
+      throw new Error('Peran Super Admin tidak ditemukan.');
+    }
+
+    const [users] = await connection.query(
+      'SELECT role FROM users WHERE id = ? FOR UPDATE',
+      [id]
+    );
     if (users.length === 0) {
+      await connection.rollback();
+      transactionStarted = false;
       return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan.' });
     }
+
+    const [currentRoles] = await connection.query(`
+      SELECT r.slug
+      FROM user_roles ur
+      JOIN roles r ON r.id = ur.role_id
+      WHERE ur.user_id = ?
+    `, [id]);
+    const currentlySuperAdmin = users[0].role === 'super_admin'
+      || currentRoles.some((role) => role.slug === 'super_admin');
+    const removingSuperAdmin = currentlySuperAdmin
+      && !uniqueRoles.includes('super_admin');
+
+    if (removingSuperAdmin) {
+      const [superAdmins] = await connection.query(`
+        SELECT COUNT(DISTINCT u.id) AS total
+        FROM users u
+        LEFT JOIN user_roles ur ON ur.user_id = u.id
+        LEFT JOIN roles r ON r.id = ur.role_id
+        WHERE u.role = 'super_admin' OR r.slug = 'super_admin'
+      `);
+
+      if (!canRemoveSuperAdmin(superAdmins[0].total, true)) {
+        await connection.rollback();
+        transactionStarted = false;
+        return res.status(409).json({
+          success: false,
+          message: 'Tetapkan pengguna lain sebagai Super Admin terlebih dahulu. Posisi Super Admin tidak boleh kosong.',
+        });
+      }
+    }
+
     const primaryRole = uniqueRoles.includes('super_admin')
       ? 'super_admin'
       : uniqueRoles.includes('admin')
         ? 'admin'
         : uniqueRoles[0];
 
-    await db.query('UPDATE users SET role = ? WHERE id = ?', [primaryRole, id]);
-    await db.query(`
+    await connection.query('UPDATE users SET role = ? WHERE id = ?', [primaryRole, id]);
+    await connection.query(`
       DELETE ur FROM user_roles ur
       JOIN roles r ON r.id = ur.role_id
       WHERE ur.user_id = ? AND r.is_system = TRUE
     `, [id]);
     for (const role of uniqueRoles) {
-      await db.query(`
+      await connection.query(`
         INSERT IGNORE INTO user_roles (user_id, role_id)
         SELECT ?, id FROM roles WHERE slug = ?
       `, [id, role]);
     }
+    await connection.commit();
+    transactionStarted = false;
     res.json({ success: true });
   } catch (error) {
+    if (transactionStarted) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Error membatalkan perubahan peran:', rollbackError);
+      }
+    }
     console.error('Error mengubah peran pengguna:', error);
     res.status(500).json({ success: false, message: 'Gagal mengubah peran pengguna.' });
+  } finally {
+    if (connection) connection.release();
   }
 });
 

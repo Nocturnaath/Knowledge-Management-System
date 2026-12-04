@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileText, FileSpreadsheet, File, FileType, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 import './InformasiUmum.css';
 import { spreadsheetToPreviewHtml } from '../utils/spreadsheetPreview';
 import { sanitizePreviewHtml } from '../utils/sanitizePreviewHtml';
@@ -393,16 +394,7 @@ export default function InformasiUmum() {
               <div className="iu-versi-list">
                 {versi.map((item) => (
                   <div className="iu-versi" key={item.id}>
-                    <div>
-                      <strong>v{item.version} •</strong>{' '}
-                      {item.eventType === 'upload'
-                        ? 'Dokumen pertama diunggah'
-                        : 'Pembaruan dokumen'}
-
-                      <small>Diunggah oleh {item.uploader}</small>
-                    </div>
-
-                    <span>{formatTanggal(item.createdAt)}</span>
+                    <DocumentVersionEntry version={item} />
                   </div>
                 ))}
               </div>

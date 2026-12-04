@@ -89,20 +89,36 @@ publicRouter.get('/', async (req, res) => {
        FROM documents d
        WHERE d.status = 'approved'
          AND d.is_public = TRUE
-         AND d.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
        ORDER BY d.category`,
     );
     const namaKategori = kategori.map((item) => item.name);
-    const [dokumen] = await db.query(
-      `SELECT d.id, d.title AS judul, d.description AS deskripsi,
+    const searchTerm = String(req.query.search || '').trim();
+    const documentsQuery = `SELECT d.id, d.title AS judul, d.description AS deskripsi,
               d.category AS kategori, d.file_name AS fileName, d.created_at AS tanggal,
               u.nama_lengkap AS pengunggah
        FROM documents d
        JOIN users u ON u.id = d.user_id
        WHERE d.status = 'approved'
-         AND d.is_public = TRUE
-         AND d.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+         AND d.is_public = TRUE`;
+    const documentsParams = [];
+    const searchCondition = searchTerm
+      ? ` AND (
+           d.title LIKE ? ESCAPE '!'
+           OR COALESCE(d.description, '') LIKE ? ESCAPE '!'
+           OR COALESCE(d.extracted_text, '') LIKE ? ESCAPE '!'
+         )`
+      : '';
+
+    if (searchTerm) {
+      const escapedSearchTerm = searchTerm.replace(/[!%_]/g, '!$&');
+      const searchPattern = `%${escapedSearchTerm}%`;
+      documentsParams.push(searchPattern, searchPattern, searchPattern);
+    }
+
+    const [dokumen] = await db.query(
+      `${documentsQuery}${searchCondition}
        ORDER BY d.created_at DESC`,
+      documentsParams,
     );
     res.json({
       success: true,

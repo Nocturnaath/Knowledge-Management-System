@@ -274,6 +274,17 @@
   flex: 1 0 auto;
 }
 
+/* Form unggah menggulir di dalam kotaknya, bukan pada seluruh halaman. */
+.app-layout .app-main:has(.upload-page) {
+  overflow: hidden;
+}
+
+.app-layout .app-main:has(.upload-page) .app-content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 .app-layout .app-main::-webkit-scrollbar {
   width: 12px;
 }
@@ -732,32 +743,101 @@
 
 /* Scroll hanya berada di halaman Hak Akses */
 .app-layout .app-main:has(.ha-page) .ha-page {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 0;
   width: 100%;
   height: 100%;
   min-height: 0;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  overflow: hidden;
   box-sizing: border-box;
+}
 
+.app-layout .app-main:has(.ha-page) .ha-content-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: #aebbd0 transparent;
 }
 
+.app-layout .app-main:has(.ha-page) .ha-content-scroll > .ha-role-panel {
+  margin-top: 0;
+}
+
 /* Scrollbar Chrome dan Edge */
-.app-layout .app-main:has(.ha-page) .ha-page::-webkit-scrollbar {
+.app-layout .app-main:has(.ha-page) .ha-content-scroll::-webkit-scrollbar {
   width: 8px;
 }
 
-.app-layout .app-main:has(.ha-page) .ha-page::-webkit-scrollbar-track {
+.app-layout .app-main:has(.ha-page) .ha-content-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.app-layout .app-main:has(.ha-page) .ha-page::-webkit-scrollbar-thumb {
+.app-layout .app-main:has(.ha-page) .ha-content-scroll::-webkit-scrollbar-thumb {
   background: #aebbd0;
   border-radius: 10px;
 }
 
-.app-layout .app-main:has(.ha-page) .ha-page::-webkit-scrollbar-thumb:hover {
+.app-layout .app-main:has(.ha-page) .ha-content-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8294ad;
+}
+
+/* Scroll konten halaman Aplikasi tanpa menggeser sidebar atau footer. */
+.app-layout .app-main:has(.apl-page) {
+  overflow-y: hidden;
+  overflow-x: hidden;
+}
+
+.app-layout .app-main:has(.apl-page) .app-content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-head,
+.app-layout .app-main:has(.apl-page) .apl-filter,
+.app-layout .app-main:has(.apl-page) .apl-info {
+  flex: 0 0 auto;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-results {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #aebbd0 transparent;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-results::-webkit-scrollbar {
+  width: 8px;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-results::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-results::-webkit-scrollbar-thumb {
+  background: #aebbd0;
+  border-radius: 10px;
+}
+
+.app-layout .app-main:has(.apl-page) .apl-results::-webkit-scrollbar-thumb:hover {
   background: #8294ad;
 }

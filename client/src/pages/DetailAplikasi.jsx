@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 import './DetailAplikasi.css';
 import { spreadsheetToPreviewHtml } from '../utils/spreadsheetPreview';
 import { sanitizePreviewHtml } from '../utils/sanitizePreviewHtml';
@@ -238,19 +239,16 @@ export default function DetailAplikasi() {
             )}
 
             <section className="document-version-history" aria-labelledby="document-version-title">
+              <h3 id="document-version-title">Riwayat Versi</h3>
               {versionsLoading && <p>Memuat riwayat versi...</p>}
               {versionsError && <p className="document-version-error">{versionsError}</p>}
               {!versionsLoading && !versionsError && versions.length === 0 && (
                 <p>Belum ada riwayat versi.</p>
               )}
               {!versionsLoading && !versionsError && versions.map((version) => (
-                <div className="document-version-row" key={version.id}>
-                  <div>
-                    <strong>v{version.version} · {version.eventType === 'upload' ? 'Unggah' : 'Pembaruan'}</strong>
-                    <small>{version.uploader} · {new Date(version.createdAt).toLocaleString('id-ID')}</small>
-                  </div>
-                  <span>{version.description || 'Tidak ada catatan perubahan.'}</span>
-                </div>
+                <article className="document-version-row" key={version.id}>
+                  <DocumentVersionEntry version={version} />
+                </article>
               ))}
             </section>
 

@@ -162,36 +162,38 @@ export default function Aplikasi() {
           : 'Menampilkan aplikasi yang dikelola oleh divisi Anda.'}
       </div>
 
-      {loading && <div className="apl-pesan">Memuat daftar aplikasi...</div>}
-      {error && <div className="apl-pesan error">{error}</div>}
-      {!loading && !error && tampil.length === 0 && (
-        <div className="apl-pesan">Tidak ada aplikasi yang cocok.</div>
-      )}
+      <div className="apl-results">
+        {loading && <div className="apl-pesan">Memuat daftar aplikasi...</div>}
+        {error && <div className="apl-pesan error">{error}</div>}
+        {!loading && !error && tampil.length === 0 && (
+          <div className="apl-pesan">Tidak ada aplikasi yang cocok.</div>
+        )}
 
-      <div className="apl-grid">
-        {tampil.map((a) => {
-          const lengkap = a.terisi >= 10;
-          return (
-            <article className="apl-card" key={a.id}>
-              <h3>{a.nama}</h3>
-              {a.tags?.length > 0 && (
-                <div className="apl-tags">
-                  {a.tags.map((tag) => <span key={tag}>{tag}</span>)}
+        <div className="apl-grid">
+          {tampil.map((a) => {
+            const lengkap = a.terisi >= 10;
+            return (
+              <article className="apl-card" key={a.id}>
+                <h3>{a.nama}</h3>
+                {a.tags?.length > 0 && (
+                  <div className="apl-tags">
+                    {a.tags.map((tag) => <span key={tag}>{tag}</span>)}
+                  </div>
+                )}
+                <div className="apl-rumpun-row">
+                  <span>Rumpun {a.rumpun}</span>
                 </div>
-              )}
-              <div className="apl-rumpun-row">
-                <span>Rumpun {a.rumpun}</span>
-              </div>
-              <div className="apl-skor" title="Kelengkapan dokumentasi">{a.terisi}/10</div>
-              <div className="apl-foot">
-                <Link to={`/aplikasi/${a.id}`} className="apl-detail">← Lihat Detail</Link>
-                <span className={`apl-badge ${lengkap ? 'lengkap' : 'belum'}`}>
-                  {lengkap ? 'Lengkap' : 'Belum Lengkap'}
-                </span>
-              </div>
-            </article>
-          );
-        })}
+                <div className="apl-skor" title="Kelengkapan dokumentasi">{a.terisi}/10</div>
+                <div className="apl-foot">
+                  <Link to={`/aplikasi/${a.id}`} className="apl-detail">← Lihat Detail</Link>
+                  <span className={`apl-badge ${lengkap ? 'lengkap' : 'belum'}`}>
+                    {lengkap ? 'Lengkap' : 'Belum Lengkap'}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

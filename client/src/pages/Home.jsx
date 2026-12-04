@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -12,6 +12,7 @@ import { API_URL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import './Home.css';
 import SiteFooter from '../components/SiteFooter';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 
 // Menentukan ikon berdasarkan ekstensi file
 const getFileIcon = (fileName) => {
@@ -69,32 +70,55 @@ export default function Home() {
 
   const [publicDocuments, setPublicDocuments] = useState([]);
   const [search, setSearch] = useState('');
+  const [publicDocumentsError, setPublicDocumentsError] = useState('');
   const [previewDocument, setPreviewDocument] = useState(null);
   const [preview, setPreview] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState('');
+  const [versionHistory, setVersionHistory] = useState([]);
+  const [versionHistoryLoading, setVersionHistoryLoading] = useState(false);
+  const [versionHistoryError, setVersionHistoryError] = useState('');
 
   useEffect(() => {
-    fetch(`${API_URL}/api/public/documents`)
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          setPublicDocuments(data.dokumen || []);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(async () => {
+      const params = new URLSearchParams();
+      const searchTerm = search.trim();
+
+      if (searchTerm) {
+        params.set('search', searchTerm);
+      }
+
+      const queryString = params.toString();
+
+      try {
+        const response = await fetch(
+          `${API_URL}/api/public/documents${queryString ? `?${queryString}` : ''}`,
+          { signal: controller.signal }
+        );
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memuat informasi umum.');
         }
-      })
-      .catch(() => {});
-  }, []);
 
-  const visibleDocuments = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase('id-ID');
+        setPublicDocuments(data.dokumen || []);
+        setPublicDocumentsError('');
+      } catch (error) {
+        if (error.name === 'AbortError') return;
 
-    return publicDocuments.filter((document) =>
-      !query ||
-      `${document.judul} ${document.deskripsi}`
-        .toLocaleLowerCase('id-ID')
-        .includes(query)
-    );
-  }, [publicDocuments, search]);
+        setPublicDocuments([]);
+        setPublicDocumentsError(
+          error.message || 'Gagal memuat informasi umum.'
+        );
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [search]);
 
   const masuk = () => {
     if (user) {
@@ -113,11 +137,51 @@ export default function Home() {
     navigate('/login');
   };
 
+  useEffect(() => {
+    if (!previewDocument?.id) return undefined;
+
+    const controller = new AbortController();
+
+    const loadVersionHistory = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/dokumen/public/${encodeURIComponent(
+            previewDocument.id,
+          )}/versions`,
+          { signal: controller.signal },
+        );
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Gagal memuat riwayat versi.');
+        }
+
+        setVersionHistory(data.versions || []);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setVersionHistoryError(
+            error.message || 'Gagal memuat riwayat versi.',
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setVersionHistoryLoading(false);
+        }
+      }
+    };
+
+    loadVersionHistory();
+    return () => controller.abort();
+  }, [previewDocument?.id]);
+
   const openPreview = async (document) => {
     setPreviewDocument(document);
     setPreview(null);
     setPreviewError('');
     setPreviewLoading(true);
+    setVersionHistory([]);
+    setVersionHistoryError('');
+    setVersionHistoryLoading(Boolean(document.id));
 
     const extension = document.fileName?.split('.').pop()?.toLowerCase();
     const fileUrl = `${API_URL}${document.fileUrl}`;
@@ -245,7 +309,7 @@ export default function Home() {
             <p>Informasi publik yang dapat langsung diakses</p>
 
             <div className="home-public-list">
-              {visibleDocuments.map((document) => {
+              {publicDocuments.map((document) => {
                 const fileInfo = getFileIcon(
                   document.fileName ||
                   document.storedFileName ||
@@ -278,7 +342,13 @@ export default function Home() {
                 );
               })}
 
-              {visibleDocuments.length === 0 && (
+              {publicDocumentsError && (
+                <p className="home-public-empty" role="status">
+                  {publicDocumentsError}
+                </p>
+              )}
+
+              {!publicDocumentsError && publicDocuments.length === 0 && (
                 <p className="home-public-empty">
                   Belum ada informasi yang dipublikasikan.
                 </p>
@@ -291,8 +361,8 @@ export default function Home() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Cari Judul Dokumen"
-                aria-label="Cari judul dokumen"
+                placeholder="Cari judul atau isi dokumen"
+                aria-label="Cari judul atau isi dokumen"
               />
             </label>
           </section>
@@ -368,6 +438,27 @@ export default function Home() {
                   dangerouslySetInnerHTML={{ __html: preview.value }}
                 />
               )}
+
+            <section
+              className="home-preview-version-history"
+              aria-label="Riwayat versi dokumen"
+            >
+              <h3>Riwayat Versi</h3>
+              {versionHistoryLoading && <p>Memuat riwayat versi...</p>}
+              {versionHistoryError && (
+                <p className="error">{versionHistoryError}</p>
+              )}
+              {!versionHistoryLoading &&
+                !versionHistoryError &&
+                versionHistory.length === 0 && (
+                  <p>Belum ada riwayat versi.</p>
+                )}
+              {versionHistory.map((version) => (
+                <article key={version.id}>
+                  <DocumentVersionEntry version={version} />
+                </article>
+              ))}
+            </section>
 
             {previewDocument && (
               <button

@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../config';
 import CategoryFilter from '../components/CategoryFilter';
+import DocumentVersionEntry from '../components/DocumentVersionEntry';
 import './DokumenDivisi.css';
 import { spreadsheetToPreviewHtml } from '../utils/spreadsheetPreview';
 import { sanitizePreviewHtml } from '../utils/sanitizePreviewHtml';
@@ -444,20 +445,7 @@ export default function DokumenDivisi() {
 
               {versions.map((version) => (
                 <article key={version.id}>
-                  <div>
-                    <strong>
-                      v{version.version} ·{' '}
-                      {version.eventType === 'upload'
-                        ? 'Dokumen pertama diunggah'
-                        : 'Pembaruan dokumen'}
-                    </strong>
-
-                    <small>Diunggah oleh {version.uploader}</small>
-                  </div>
-
-                  <time>
-                    {new Date(version.createdAt).toLocaleDateString('id-ID')}
-                  </time>
+                  <DocumentVersionEntry version={version} />
                 </article>
               ))}
             </section>

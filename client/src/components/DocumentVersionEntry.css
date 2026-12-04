@@ -1,0 +1,38 @@
+.document-version-entry-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.document-version-entry-content > strong {
+  display: block;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.document-version-entry-content > small {
+  display: block;
+  margin-top: 4px;
+  color: #7b8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.document-version-differences {
+  margin-top: 6px;
+  color: #475467;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.document-version-differences > strong {
+  display: block;
+  font-weight: 600;
+}
+
+.document-version-differences ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mergeEffectivePermissions, canRemoveLastSuperAdmin, isPublicDocumentAccessible } = require('../utils/authorization');
+const { mergeEffectivePermissions, canRemoveSuperAdmin, isPublicDocumentAccessible } = require('../utils/authorization');
 
 test('effective permissions are the union of roles followed by overrides', () => {
   const permissions = mergeEffectivePermissions(
@@ -13,10 +13,11 @@ test('effective permissions are the union of roles followed by overrides', () =>
   assert.deepEqual(new Set(permissions), new Set(['dokumen.unggah', 'aplikasi.kelola', 'dokumen.acc_final']));
 });
 
-test('last super admin cannot be removed', () => {
-  assert.equal(canRemoveLastSuperAdmin(1, true), false);
-  assert.equal(canRemoveLastSuperAdmin(2, true), true);
-  assert.equal(canRemoveLastSuperAdmin(1, false), true);
+test('a super admin can be removed only when another super admin remains', () => {
+  assert.equal(canRemoveSuperAdmin(0, true), false);
+  assert.equal(canRemoveSuperAdmin(1, true), false);
+  assert.equal(canRemoveSuperAdmin(2, true), true);
+  assert.equal(canRemoveSuperAdmin(1, false), true);
 });
 
 test('only approved documents with the public flag are public', () => {
