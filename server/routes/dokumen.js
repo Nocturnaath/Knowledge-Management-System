@@ -164,8 +164,8 @@ function requireReviewer(req, res, next) {
   }
 
   getEffectivePermissions(req.user.id).then((permissions) => {
-    req.permissions = permissions;
-    if (!permissions.has('review_dokumen') && !permissions.has('acc_final')) {
+    req.permissions = new Set(permissions);
+    if (!req.permissions.has('review_dokumen') && !req.permissions.has('acc_final')) {
       return res.status(403).json({ success: false, message: 'Anda tidak memiliki akses persetujuan dokumen.' });
     }
     next();
