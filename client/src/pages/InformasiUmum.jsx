@@ -277,49 +277,51 @@ export default function InformasiUmum() {
           <span>Tanggal</span>
         </div>
 
-        {loading ? (
-          <div className="iu-kosong">Memuat dokumen...</div>
-        ) : error ? (
-          <div className="iu-kosong error">{error}</div>
-        ) : daftar.length === 0 ? (
-          <div className="iu-kosong">
-            {kata
-              ? 'Tidak ada dokumen yang cocok.'
-              : `Belum ada ${tab} yang dipublikasikan.`}
-          </div>
-        ) : (
-          daftar.map((d) => {
-            const fileInfo = getFileIcon(
-              d.fileName || d.storedFileName || d.fileUrl
-            );
+        <div className="iu-tabel-scroll">
+          {loading ? (
+            <div className="iu-kosong">Memuat dokumen...</div>
+          ) : error ? (
+            <div className="iu-kosong error">{error}</div>
+          ) : daftar.length === 0 ? (
+            <div className="iu-kosong">
+              {kata
+                ? 'Tidak ada dokumen yang cocok.'
+                : `Belum ada ${tab} yang dipublikasikan.`}
+            </div>
+          ) : (
+            daftar.map((d) => {
+              const fileInfo = getFileIcon(
+                d.fileName || d.storedFileName || d.fileUrl
+              );
 
-            const FileIcon = fileInfo.icon;
+              const FileIcon = fileInfo.icon;
 
-            return (
-              <button
-                type="button"
-                className="iu-baris iu-dokumen-baris"
-                key={d.id}
-                onClick={() => bukaPratinjau(d)}
-              >
-                <strong className="iu-dokumen-judul">
-                  <span
-                    className={`iu-file-icon ${fileInfo.className}`}
-                    aria-hidden="true"
-                  >
-                    <FileIcon size={23} strokeWidth={1.8} />
-                  </span>
+              return (
+                <button
+                  type="button"
+                  className="iu-baris iu-dokumen-baris"
+                  key={d.id}
+                  onClick={() => bukaPratinjau(d)}
+                >
+                  <strong className="iu-dokumen-judul">
+                    <span
+                      className={`iu-file-icon ${fileInfo.className}`}
+                      aria-hidden="true"
+                    >
+                      <FileIcon size={23} strokeWidth={1.8} />
+                    </span>
 
-                  <span>{d.judul}</span>
-                </strong>
+                    <span>{d.judul}</span>
+                  </strong>
 
-                <span>{d.deskripsi || '-'}</span>
+                  <span>{d.deskripsi || '-'}</span>
 
-                <time>{formatTanggal(d.tanggal)}</time>
-              </button>
-            );
-          })
-        )}
+                  <time>{formatTanggal(d.tanggal)}</time>
+                </button>
+              );
+            })
+          )}
+        </div>
       </div>
 
       {/* Jendela pratinjau: klik area gelap, tombol Tutup, atau Esc untuk menutup */}
