@@ -1,16 +1,15 @@
-# React + Vite
+# C-BIJAK client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend React + Vite untuk aplikasi C-BIJAK.
 
-Currently, two official plugins are available:
+## Deployment
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### GitHub Pages
 
-## React Compiler
+Workflow `.github/workflows/deploy-pages.yml` membangun dan menerbitkan `client` saat ada perubahan ke branch `main`. Di repository settings, buka **Pages** dan pilih **GitHub Actions** sebagai build and deployment source. Jalankan workflow secara manual lewat tab **Actions** bila diperlukan.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Jika backend sudah tersedia, tambahkan repository variable `VITE_API_URL` di **Settings > Secrets and variables > Actions > Variables** dengan URL publik backend. Tanpa variable tersebut, frontend tetap bisa dibuka, tetapi fitur yang memerlukan API (misalnya login dan pengelolaan dokumen) tidak akan berfungsi.
 
-## Expanding the Oxlint configuration
+### Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Impor repository ke Vercel dan atur **Root Directory** ke `client`. Vercel akan mendeteksi Vite; `client/vercel.json` mengarahkan navigasi SPA ke `index.html`. Tambahkan environment variable `VITE_API_URL` dengan URL publik backend untuk mengaktifkan fitur API.

@@ -1,8 +1,10 @@
+
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'cbijak_db',
@@ -87,16 +89,19 @@ async function initDatabase() {
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
     try {
       await pool.query('ALTER TABLE documents ADD COLUMN tags TEXT NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
+
     try {
       await pool.query('ALTER TABLE documents ADD COLUMN extracted_text LONGTEXT NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
+
     try {
       await pool.query('ALTER TABLE documents ADD COLUMN is_public BOOLEAN NOT NULL DEFAULT FALSE');
     } catch (error) {
@@ -116,7 +121,7 @@ async function initDatabase() {
     try {
       await pool.query(
         `ALTER TABLE categories
-         ADD COLUMN category_type ENUM('aplikasi', 'informasi') NOT NULL DEFAULT 'aplikasi'`,
+         ADD COLUMN category_type ENUM('aplikasi', 'informasi') NOT NULL DEFAULT 'aplikasi'`
       );
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
@@ -132,9 +137,10 @@ async function initDatabase() {
       ('Notulensi', 'informasi'), ('Memorandum', 'informasi'), ('RAB', 'informasi'),
       ('Evidence Harian', 'informasi'), ('Manajemen Risiko SPI', 'informasi')
     `);
+
     await pool.query(
       `UPDATE categories SET category_type = 'informasi'
-       WHERE name IN ('Notulensi', 'Memorandum', 'RAB', 'Evidence Harian', 'Manajemen Risiko SPI', 'Serba-serbi')`,
+       WHERE name IN ('Notulensi', 'Memorandum', 'RAB', 'Evidence Harian', 'Manajemen Risiko SPI', 'Serba-serbi')`
     );
 
     // 7. Buat tabel document_versions
@@ -160,28 +166,32 @@ async function initDatabase() {
         UNIQUE KEY document_version_number (document_id, version_number)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
     try {
       await pool.query('ALTER TABLE document_versions ADD COLUMN tags TEXT NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
+
     try {
       await pool.query('ALTER TABLE document_versions ADD COLUMN extracted_text LONGTEXT NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
+
     try {
       await pool.query('ALTER TABLE document_versions ADD COLUMN content_hash CHAR(64) NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
+
     try {
       await pool.query('ALTER TABLE document_versions ADD COLUMN content_key CHAR(64) NULL');
     } catch (error) {
       if (error.code !== 'ER_DUP_FIELDNAME') throw error;
     }
 
-    // 7. Buat tabel permissions
+    // 8. Buat tabel permissions
     await pool.query(`
       CREATE TABLE IF NOT EXISTS permissions (
         perm_key VARCHAR(50) PRIMARY KEY,
@@ -189,7 +199,7 @@ async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
 
-    // 8. Buat tabel role_permissions
+    // 9. Buat tabel role_permissions lama
     await pool.query(`
       CREATE TABLE IF NOT EXISTS role_permissions (
         role ENUM('super_admin', 'admin', 'staff_it', 'staff_divisi') NOT NULL,
@@ -199,7 +209,7 @@ async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
 
-    // 9. Buat tabel user_permission_overrides
+    // 10. Buat tabel user_permission_overrides
     await pool.query(`
       CREATE TABLE IF NOT EXISTS user_permission_overrides (
         user_id INT NOT NULL,
@@ -222,14 +232,20 @@ async function initDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
     const [rolePermissionColumns] = await pool.query(
       `SELECT COLUMN_NAME FROM information_schema.columns
-       WHERE table_schema = DATABASE() AND table_name = 'role_permissions'`,
+       WHERE table_schema = DATABASE() AND table_name = 'role_permissions'`
     );
-    const hadLegacyRolePermissions = rolePermissionColumns.some((column) => column.COLUMN_NAME === 'role');
-    if (rolePermissionColumns.some((column) => column.COLUMN_NAME === 'role')) {
+
+    const hadLegacyRolePermissions = rolePermissionColumns.some(
+      (column) => column.COLUMN_NAME === 'role'
+    );
+
+    if (hadLegacyRolePermissions) {
       await pool.query('RENAME TABLE role_permissions TO role_permissions_legacy');
     }
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS role_permissions (
         role_id INT NOT NULL,
@@ -239,6 +255,7 @@ async function initDatabase() {
         FOREIGN KEY (perm_key) REFERENCES permissions(perm_key) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS user_roles (
         user_id INT NOT NULL,
@@ -249,6 +266,7 @@ async function initDatabase() {
         FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS user_permissions (
         user_id INT NOT NULL,
@@ -261,7 +279,7 @@ async function initDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
 
-    // 10. Buat tabel document_approval_logs
+    // 11. Buat tabel document_approval_logs
     await pool.query(`
       CREATE TABLE IF NOT EXISTS document_approval_logs (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -301,9 +319,9 @@ async function initDatabase() {
     // Data Rumpun
     await pool.query(`
       INSERT IGNORE INTO rumpun (id, nama_rumpun) VALUES
-      (1, 'Internal Pegawai'), 
-      (2, 'Operasional Bisnis'), 
-      (3, 'Keuangan'), 
+      (1, 'Internal Pegawai'),
+      (2, 'Operasional Bisnis'),
+      (3, 'Keuangan'),
       (4, 'Tata Kelola')
     `);
 
@@ -336,7 +354,7 @@ async function initDatabase() {
       ('Webservice PPKK', 4, 1, 'Aktif, Maintenance, Pengembangan', 0)
     `);
 
-    // Data Permissions & Users
+    // Data Permissions
     await pool.query(`
       INSERT IGNORE INTO permissions (perm_key, label) VALUES
       ('unggah_dokumen', 'Unggah Dokumen'),
@@ -361,11 +379,13 @@ async function initDatabase() {
       ('Staf IT', 'staff_it', 'Pengelolaan teknis dan unggah dokumen.', TRUE),
       ('Staf Divisi', 'staff_divisi', 'Unggah dan akses dokumen divisi.', TRUE)
     `);
+
     if (hadLegacyRolePermissions) {
       await pool.query(`
         INSERT IGNORE INTO role_permissions (role_id, perm_key)
         SELECT r.id, legacy.perm_key
-        FROM role_permissions_legacy legacy JOIN roles r ON r.slug = legacy.role
+        FROM role_permissions_legacy legacy
+        JOIN roles r ON r.slug = legacy.role
       `);
     }
 
@@ -375,6 +395,7 @@ async function initDatabase() {
       FROM roles r CROSS JOIN permissions p
       WHERE r.slug = 'super_admin'
     `);
+
     await pool.query(`
       INSERT IGNORE INTO role_permissions (role_id, perm_key)
       SELECT r.id, p.perm_key
@@ -392,22 +413,42 @@ async function initDatabase() {
       (3, 'SSO003', 'nanami.it', '$2b$10$cYS62rcrhHjbLNhUC2PaFuCToCYWpqlj8tLcpx.rlm28xshHofTWy', 'Kento Nanami', 'nami@cbijak.local', 1, 'staff_it'),
       (4, 'SSO004', 'gojo.keu', '$2b$10$EbqG.i8VeGOds.MzDAHXUOSIJHmoS9ldpU8ELdwkeLa/.qG82LKgC', 'Satoru Gojo', 'gojo@cbijak.local', 2, 'staff_divisi')
     `);
+
     await pool.query(`
       INSERT IGNORE INTO user_roles (user_id, role_id)
       SELECT u.id, r.id FROM users u JOIN roles r ON r.slug = u.role
     `);
+
     await pool.query(`
       INSERT IGNORE INTO user_permissions (user_id, perm_key, allowed)
       SELECT user_id, perm_key, allowed FROM user_permission_overrides
     `);
 
-    console.log('✅ Inisialisasi database C-BIJAK (divisi, rumpun, aplikasi, & users) berhasil disiapkan!');
+    console.log('✅ Inisialisasi database C-BIJAK berhasil disiapkan!');
   } catch (error) {
     console.error('❌ Gagal menyiapkan database:', error.message);
+    throw error;
   }
 }
 
-const initialization = initDatabase();
+// Inisialisasi database dikontrol melalui environment.
+// Lokal: RUN_DB_INIT=true
+// Railway: RUN_DB_INIT=false
+const shouldInitializeDatabase = process.env.RUN_DB_INIT === 'true';
+
+const initialization = shouldInitializeDatabase
+  ? initDatabase()
+  : pool.getConnection()
+      .then((conn) => {
+        console.log('✅ Berhasil terhubung ke database MySQL!');
+        conn.release();
+      })
+      .catch((error) => {
+        console.error('❌ Gagal terhubung ke database:', error.message);
+        throw error;
+      });
+
+// Mempertahankan kompatibilitas dengan middleware dan route yang sudah ada.
 pool.authorizationTablesReady = initialization;
 pool.documentVersionTableReady = initialization;
 
